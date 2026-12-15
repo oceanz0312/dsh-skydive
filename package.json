@@ -1,0 +1,30 @@
+{
+  "name": "dsh-skydive",
+  "version": "0.0.1",
+  "description": "Skydive-style continuous-vision & low-latency Computer Use plugin for DeepSeek Harness (coming soon).",
+  "homepage": "https://oceanz0312.github.io/dsh-skydive/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oceanz0312/dsh-skydive.git"
+  },
+  "bugs": {
+    "url": "https://github.com/oceanz0312/dsh-skydive/issues"
+  },
+  "type": "module",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "skydive",
+    "computer-use"
+  ],
+  "license": "MIT"
+}

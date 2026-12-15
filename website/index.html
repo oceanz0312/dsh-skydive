@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>dsh-skydive — Continuous-Vision Computer Use for DeepSeek Harness</title>
+  <meta name="description" content="Skydive-style continuous-vision & low-latency Computer Use plugin for DeepSeek Harness (DSH)." />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #0ea5e9;
+      --accent-2: #2563eb;
+      --pill-bg: #f0f9ff;
+      --pill-text: #0369a1;
+      --code-bg: #f3f4f6;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0d12;
+        --surface: #121620;
+        --border: #232938;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --accent: #38bdf8;
+        --accent-2: #60a5fa;
+        --pill-bg: rgba(14, 165, 233, 0.14);
+        --pill-text: #7dd3fc;
+        --code-bg: #181e2c;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 48px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: block;
+    }
+    .nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .hero {
+      padding: 24px 0 40px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+    .lead {
+      margin: 0 0 28px;
+      max-width: 640px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+    .pkg-box {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+    .pkg-box button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .pkg-box button:hover { color: var(--text); }
+    .grid {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./">
+        <img src="./icon.svg" alt="dsh-skydive icon" />
+        <span>dsh-skydive</span>
+      </a>
+      <div class="nav">
+        <a class="btn-ghost" href="https://github.com/oceanz0312/dsh-skydive" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn-ghost" href="https://www.npmjs.com/package/dsh-skydive" target="_blank" rel="noreferrer">npm</a>
+        <button class="btn-ghost" id="langToggle" type="button">EN</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="badge"><span class="dot"></span><span data-i18n="badge">DeepSeek Harness 插件 · 架构筹备中</span></div>
+        <h1 data-i18n="title">把 Skydive 级桌面协同带进 DeepSeek Harness</h1>
+        <p class="lead" data-i18n="lead">
+          基于 DeepSeek 与可插拔视觉模型，探索连续看屏、感知与动作重叠、人类操作优先打断与同步安全确认的低延迟 Computer Use 工程链路。
+        </p>
+        <div class="actions">
+          <a class="btn-primary" href="https://github.com/oceanz0312/dsh-skydive" target="_blank" rel="noreferrer" data-i18n="ctaGithub">查看 GitHub 仓库</a>
+          <a class="btn-secondary" href="https://www.npmjs.com/package/dsh-skydive" target="_blank" rel="noreferrer" data-i18n="ctaNpm">查看 npm 包</a>
+        </div>
+        <div class="pkg-box">
+          <span id="pkgName">dsh-skydive</span>
+          <button id="copyBtn" type="button" data-i18n="copy">复制包名</button>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <div class="card-kicker">01 · Capture &amp; Overlap</div>
+          <h2 data-i18n="c1Title">连续看屏与动作重叠</h2>
+          <p data-i18n="c1Desc">以自适应帧差分缓冲与时间窗关键帧替代传统“一拍一动”串行停等，压缩端到端视觉操作延迟。</p>
+        </article>
+        <article class="card">
+          <div class="card-kicker">02 · Human Priority</div>
+          <h2 data-i18n="c2Title">用户操作优先让权</h2>
+          <p data-i18n="c2Desc">检测到真实键鼠输入或语音打断时立即让出控制权并作废过期坐标，不与用户抢鼠标。</p>
+        </article>
+        <article class="card">
+          <div class="card-kicker">03 · Sync Safety</div>
+          <h2 data-i18n="c3Title">两级同步安全探针</h2>
+          <p data-i18n="c3Desc">发送消息、永久删除、支付下单与权限变更等高危动作执行前同步拦截并等待倒计时确认。</p>
+        </article>
+        <article class="card">
+          <div class="card-kicker">04 · Pluggable Models</div>
+          <h2 data-i18n="c4Title">DeepSeek 与多视觉模型路由</h2>
+          <p data-i18n="c4Desc">默认复用 DeepSeek Harness 内置模型，同时支持接入外部低延迟视觉模型与实时多模态通道。</p>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <span>dsh-skydive · MIT License</span>
+      <span data-i18n="footerNote">当前为临时官网（GitHub Pages），插件正式版开发中。</span>
+    </footer>
+  </div>
+
+  <script>
+    const dict = {
+      zh: {
+        badge: 'DeepSeek Harness 插件 · 架构筹备中',
+        title: '把 Skydive 级桌面协同带进 DeepSeek Harness',
+        lead: '基于 DeepSeek 与可插拔视觉模型，探索连续看屏、感知与动作重叠、人类操作优先打断与同步安全确认的低延迟 Computer Use 工程链路。',
+        ctaGithub: '查看 GitHub 仓库',
+        ctaNpm: '查看 npm 包',
+        copy: '复制包名',
+        copied: '已复制',
+        c1Title: '连续看屏与动作重叠',
+        c1Desc: '以自适应帧差分缓冲与时间窗关键帧替代传统“一拍一动”串行停等，压缩端到端视觉操作延迟。',
+        c2Title: '用户操作优先让权',
+        c2Desc: '检测到真实键鼠输入或语音打断时立即让出控制权并作废过期坐标，不与用户抢鼠标。',
+        c3Title: '两级同步安全探针',
+        c3Desc: '发送消息、永久删除、支付下单与权限变更等高危动作执行前同步拦截并等待倒计时确认。',
+        c4Title: 'DeepSeek 与多视觉模型路由',
+        c4Desc: '默认复用 DeepSeek Harness 内置模型，同时支持接入外部低延迟视觉模型与实时多模态通道。',
+        footerNote: '当前为临时官网（GitHub Pages），插件正式版开发中。',
+        toggle: 'EN',
+      },
+      en: {
+        badge: 'DeepSeek Harness Plugin · Coming Soon',
+        title: 'Skydive-style desktop co-pilot for DeepSeek Harness',
+        lead: 'Exploring continuous vision, perception-action overlap, human-priority yielding, and synchronous safety checks on DeepSeek and pluggable vision models.',
+        ctaGithub: 'View on GitHub',
+        ctaNpm: 'View on npm',
+        copy: 'Copy name',
+        copied: 'Copied',
+        c1Title: 'Continuous vision & overlap',
+        c1Desc: 'Adaptive frame-diff ring buffer and sliding keyframe windows reduce the stop-and-wait latency of classic screenshot loops.',
+        c2Title: 'Human-priority yielding',
+        c2Desc: 'Real mouse, keyboard, or voice input yields control immediately and invalidates stale coordinates.',
+        c3Title: 'Two-tier sync safety gate',
+        c3Desc: 'Fast synchronous probes pause irreversible actions like sending messages, deleting files, or submitting payments for confirmation.',
+        c4Title: 'DeepSeek & pluggable VLMs',
+        c4Desc: 'Uses your DeepSeek Harness model by default, with optional routing to low-latency external vision and realtime models.',
+        footerNote: 'Temporary project page on GitHub Pages. Full plugin implementation is in progress.',
+        toggle: '中文',
+      },
+    };
+    let lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    function render() {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        const k = el.getAttribute('data-i18n');
+        if (dict[lang][k]) el.textContent = dict[lang][k];
+      }
+      document.getElementById('langToggle').textContent = dict[lang].toggle;
+    }
+    document.getElementById('langToggle').addEventListener('click', () => {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      render();
+    });
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('copyBtn');
+      try {
+        await navigator.clipboard.writeText('dsh-skydive');
+        btn.textContent = dict[lang].copied;
+        setTimeout(() => { btn.textContent = dict[lang].copy; }, 1500);
+      } catch {}
+    });
+    render();
+  </script>
+</body>
+</html>
